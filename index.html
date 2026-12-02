@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind-Up Grand Prix — Draft = Free Speed</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #241608; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #game { display: block; width: 1280px; height: 720px; max-width: 100vw; max-height: 100vh; }
+  #autotest { position: absolute; left: -9999px; top: 0; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<div id="autotest"></div>
+<script type="module">
+  import { Game } from './src/main.js';
+  import { applyShot } from './src/shots.js';
+
+  const game = new Game(document.getElementById('game'));
+  window.__game = game;
+  const params = new URLSearchParams(location.search);
+  const shot = params.get('shot');
+  const autotest = params.get('autotest');
+  if (autotest === '1') {
+    // headless self-test: autopilot a full race, write the verdict to #autotest
+    game.autotest();
+    game.renderer.draw(game);
+  } else if (shot) {
+    applyShot(game, shot);
+    game.renderer.draw(game);
+    game.run();
+  } else {
+    game.run();
+  }
+</script>
+</body>
+</html>
